@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fdf3e7">
+<title>학생 상담 신청</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fdf3e7;
+    --card:#fffdf9;
+    --ink:#4b3528;
+    --ink-soft:#8c7262;
+    --line:#efdcc8;
+    --accent:#e8875b;
+    --accent-dark:#cf6d42;
+    --accent-soft:#fde2cf;
+    --leaf:#7fae84;
+    --err:#d9534a;
+    --radius:22px;
+    --shadow:0 12px 32px rgba(150,95,55,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Gowun Dodum", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(800px 480px at 105% -10%, #fbd6bd 0%, transparent 60%),
+      radial-gradient(700px 480px at -15% 105%, #f8e6b6 0%, transparent 55%),
+      var(--bg);
+    min-height:100vh; min-height:100dvh;
+    font-size:17px; line-height:1.6;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wrap{max-width:620px;margin:0 auto;padding:28px 18px 48px}
+
+  header{text-align:center;margin:8px 0 22px}
+  .badge{
+    display:inline-flex;align-items:center;gap:6px;
+    background:#fff;border:1px solid var(--line);border-radius:999px;
+    padding:6px 14px;font-size:14px;color:var(--ink-soft);
+    box-shadow:0 4px 12px rgba(150,95,55,.08);
+  }
+  h1{font-family:"Jua",sans-serif;font-weight:400;font-size:34px;margin:14px 0 6px;letter-spacing:-.5px}
+  h1 .heart{color:var(--accent)}
+  .lead{margin:0;color:var(--ink-soft)}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:24px 22px;margin-bottom:18px;
+  }
+  .card h2{
+    font-family:"Jua",sans-serif;font-weight:400;font-size:21px;margin:0 0 16px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .num{
+    width:30px;height:30px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent-dark);
+    display:inline-grid;place-items:center;font-size:16px;flex:none;
+  }
+
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  label.field{display:block}
+  .field > span{display:block;font-size:15px;color:var(--ink-soft);margin:0 0 6px 4px}
+  select,input[type=text],input[type=date],textarea{
+    width:100%;font:inherit;color:var(--ink);
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;
+    padding:12px 14px;outline:none;transition:border-color .15s, box-shadow .15s;
+    appearance:none;-webkit-appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238c7262' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:34px;
+  }
+  select:focus,input:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(232,135,91,.15)}
+  .mt{margin-top:14px}
+  .invalid{border-color:var(--err)!important}
+
+  .periods{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .period{
+    font:inherit;cursor:pointer;
+    background:#fff;border:1.5px solid var(--line);border-radius:14px;
+    padding:12px 0;color:var(--ink);
+    display:flex;flex-direction:column;align-items:center;line-height:1.2;
+    transition:transform .1s, background .15s, border-color .15s;
+  }
+  .period b{font-family:"Jua",sans-serif;font-weight:400;font-size:22px}
+  .period small{font-size:13px;color:var(--ink-soft)}
+  .period:hover{border-color:var(--accent)}
+  .period:active{transform:scale(.96)}
+  .period[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .period[aria-pressed=true] small{color:#fff3ea}
+  .periods.invalid .period{border-color:var(--err)}
+
+  textarea{min-height:150px;resize:vertical}
+  .counter{text-align:right;font-size:14px;color:var(--ink-soft);margin-top:6px}
+  .hint{font-size:14px;color:var(--ink-soft);margin:8px 4px 0}
+  .error-msg{color:var(--err);font-size:14px;margin:8px 4px 0;display:none}
+  .error-msg.show{display:block}
+
+  .submit{
+    width:100%;font-family:"Jua",sans-serif;font-size:21px;
+    border:0;border-radius:18px;padding:16px;cursor:pointer;color:#fff;
+    background:linear-gradient(180deg,var(--accent),var(--accent-dark));
+    box-shadow:0 10px 22px rgba(207,109,66,.3);transition:transform .1s, opacity .2s;
+  }
+  .submit:active{transform:translateY(1px)}
+  .submit:disabled{opacity:.6;cursor:wait}
+  .privacy{text-align:center;font-size:13px;color:var(--ink-soft);margin-top:12px}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);
+    background:#5b3a29;color:#fff;padding:12px 18px;border-radius:14px;
+    font-size:15px;transition:transform .3s;max-width:90%;text-align:center;z-index:10;
+  }
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .done{display:none;text-align:center;padding:40px 24px}
+  .done.show{display:block}
+  .done .big{font-size:64px;line-height:1}
+  .done h2{justify-content:center;font-size:26px;margin:14px 0 8px}
+  .summary{
+    background:var(--accent-soft);border-radius:16px;padding:14px 16px;margin:18px 0;
+    text-align:left;font-size:16px;
+  }
+  .summary div{display:flex;gap:10px}
+  .summary dt{color:var(--ink-soft);width:72px;flex:none}
+  .summary dd{margin:0}
+  .again{
+    font:inherit;background:#fff;border:1.5px solid var(--line);border-radius:14px;
+    padding:12px 22px;cursor:pointer;color:var(--ink);
+  }
+
+  .setup{display:none;background:#fff4d6;border:1px dashed #e5bf63;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:16px}
+  .setup.show{display:block}
+
+  @media (max-width:420px){
+    h1{font-size:28px}
+    .card{padding:20px 16px}
+    .grid3{gap:8px}
+    .periods{grid-template-columns:repeat(3,1fr)}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">🌿 언제든 편하게 이야기해요</span>
+    <h1>상담 신청 <span class="heart">♥</span></h1>
+    <p class="lead">고민이 있거나 이야기 나누고 싶을 때, 선생님이 기다리고 있을게요.</p>
+  </header>
+
+  <div class="setup" id="setupNotice">
+    선생님 안내: <code>index.html</code>의 <code>SCRIPT_URL</code>에 Apps Script 웹 앱 주소를 넣어 주세요.
+  </div>
+
+  <form id="form" novalidate>
+    <section class="card">
+      <h2><span class="num">1</span>나는 누구인가요?</h2>
+      <div class="grid3">
+        <label class="field"><span>학년</span>
+          <select id="grade" required>
+            <option value="">선택</option>
+          </select>
+        </label>
+        <label class="field"><span>반</span>
+          <select id="klass" required>
+            <option value="">선택</option>
+          </select>
+        </label>
+        <label class="field"><span>번호</span>
+          <select id="number" required>
+            <option value="">선택</option>
+          </select>
+        </label>
+      </div>
+      <label class="field mt"><span>이름</span>
+        <input type="text" id="name" maxlength="20" placeholder="이름을 적어 주세요" autocomplete="off" required>
+      </label>
+      <p class="error-msg" id="errWho">학년, 반, 번호, 이름을 모두 입력해 주세요.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">2</span>언제 만나면 좋을까요?</h2>
+      <label class="field"><span>희망 날짜</span>
+        <input type="date" id="date" required>
+      </label>
+      <p class="hint">주말은 선택할 수 없어요.</p>
+      <p class="error-msg" id="errDate">희망 날짜를 골라 주세요.</p>
+
+      <div class="field mt"><span>희망 시간</span>
+        <div class="periods" id="periods" role="group" aria-label="희망 교시"></div>
+      </div>
+      <p class="error-msg" id="errPeriod">희망 교시를 하나 골라 주세요.</p>
+    </section>
+
+    <section class="card">
+      <h2><span class="num">3</span>어떤 이야기를 나누고 싶나요?</h2>
+      <label class="field"><span>상담 희망 내용</span>
+        <textarea id="content" maxlength="1000" placeholder="진로, 학업, 친구 관계, 마음 이야기 등 무엇이든 괜찮아요. 짧게 적어도 좋아요." required></textarea>
+      </label>
+      <div class="counter"><span id="count">0</span> / 1000</div>
+      <p class="error-msg" id="errContent">상담 희망 내용을 적어 주세요.</p>
+    </section>
+
+    <button type="submit" class="submit" id="submitBtn">상담 신청하기</button>
+    <p class="privacy">🔒 작성한 내용은 담당 선생님만 볼 수 있어요.</p>
+  </form>
+
+  <section class="card done" id="done">
+    <div class="big">🌷</div>
+    <h2>신청이 잘 전달됐어요!</h2>
+    <p class="lead">용기 내 줘서 고마워요. 선생님이 확인하고 연락할게요.</p>
+    <dl class="summary" id="summary"></dl>
+    <button type="button" class="again" id="againBtn">새로 신청하기</button>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  // Apps Script 웹 앱 배포 후 나오는 /exec 주소를 넣어 주세요.
+  const SCRIPT_URL = "";
+
+  const $ = s => document.querySelector(s);
+  const fill = (el, max, suffix) => {
+    for (let i = 1; i <= max; i++) el.add(new Option(i + suffix, i));
+  };
+  fill($("#grade"), 3, "학년");
+  fill($("#klass"), 7, "반");
+  fill($("#number"), 32, "번");
+
+  // 교시 버튼
+  const periodsEl = $("#periods");
+  let period = null;
+  for (let i = 1; i <= 9; i++) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "period";
+    b.setAttribute("aria-pressed", "false");
+    b.dataset.p = i;
+    b.innerHTML = `<b>${i}</b><small>교시</small>`;
+    b.addEventListener("click", () => {
+      period = i;
+      periodsEl.querySelectorAll(".period").forEach(x =>
+        x.setAttribute("aria-pressed", String(+x.dataset.p === i)));
+      periodsEl.classList.remove("invalid");
+      $("#errPeriod").classList.remove("show");
+    });
+    periodsEl.appendChild(b);
+  }
+
+  // 날짜: 오늘부터 선택, 주말 제외
+  const pad = n => String(n).padStart(2, "0");
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const dateEl = $("#date");
+  const today = new Date();
+  const maxDay = new Date(); maxDay.setDate(today.getDate() + 60);
+  dateEl.min = ymd(today);
+  dateEl.max = ymd(maxDay);
+  const isWeekend = v => { const d = new Date(v + "T00:00:00").getDay(); return d === 0 || d === 6; };
+  dateEl.addEventListener("change", () => {
+    if (dateEl.value && isWeekend(dateEl.value)) {
+      toast("주말은 상담이 어려워요. 평일을 골라 주세요.");
+      dateEl.value = "";
+    }
+    dateEl.classList.remove("invalid");
+    $("#errDate").classList.remove("show");
+  });
+
+  // 글자 수
+  const contentEl = $("#content");
+  contentEl.addEventListener("input", () => { $("#count").textContent = contentEl.value.length; });
+
+  // 입력하면 오류 표시 지우기
+  ["#grade", "#klass", "#number", "#name", "#content"].forEach(id => {
+    $(id).addEventListener("input", () => $(id).classList.remove("invalid"));
+  });
+
+  if (!SCRIPT_URL) $("#setupNotice").classList.add("show");
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function validate() {
+    let ok = true, first = null;
+    const mark = (el, bad, errId) => {
+      el.classList.toggle("invalid", bad);
+      if (errId) $(errId).classList.toggle("show", bad);
+      if (bad) { ok = false; first = first || el; }
+    };
+    const who = ["#grade", "#klass", "#number", "#name"].map(s => $(s));
+    let whoBad = false;
+    who.forEach(el => { const bad = !el.value.trim(); el.classList.toggle("invalid", bad); if (bad) { whoBad = true; first = first || el; } });
+    $("#errWho").classList.toggle("show", whoBad);
+    if (whoBad) ok = false;
+
+    mark(dateEl, !dateEl.value || dateEl.value < dateEl.min || isWeekend(dateEl.value), "#errDate");
+    mark(periodsEl, !period, "#errPeriod");
+    mark(contentEl, !contentEl.value.trim(), "#errContent");
+    if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+    return ok;
+  }
+
+  async function send(payload) {
+    const body = JSON.stringify(payload);
+    try {
+      const res = await fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || "저장에 실패했어요.");
+    } catch (err) {
+      if (err instanceof TypeError) {
+        // 일부 환경에서 응답을 읽지 못할 때를 위한 대비
+        await fetch(SCRIPT_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body });
+      } else throw err;
+    }
+  }
+
+  $("#form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!validate()) { toast("빠진 곳이 있어요. 다시 확인해 주세요!"); return; }
+    if (!SCRIPT_URL) { toast("아직 선생님이 저장 공간을 연결하지 않았어요. 선생님께 알려 주세요!"); return; }
+
+    const payload = {
+      grade: $("#grade").value,
+      klass: $("#klass").value,
+      number: $("#number").value,
+      name: $("#name").value.trim(),
+      date: dateEl.value,
+      period,
+      content: contentEl.value.trim()
+    };
+
+    const btn = $("#submitBtn");
+    btn.disabled = true;
+    btn.textContent = "보내는 중…";
+    try {
+      await send(payload);
+      showDone(payload);
+    } catch (err) {
+      toast(err.message || "전송에 실패했어요. 잠시 후 다시 시도해 주세요.");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "상담 신청하기";
+    }
+  });
+
+  function showDone(p) {
+    const days = ["일", "월", "화", "수", "목", "금", "토"];
+    const d = new Date(p.date + "T00:00:00");
+    const rows = [
+      ["신청자", `${p.grade}학년 ${p.klass}반 ${p.number}번 ${p.name}`],
+      ["희망 일시", `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]}) ${p.period}교시`]
+    ];
+    const sum = $("#summary");
+    sum.innerHTML = "";
+    rows.forEach(([k, v]) => {
+      const div = document.createElement("div");
+      const dt = document.createElement("dt"); dt.textContent = k;
+      const dd = document.createElement("dd"); dd.textContent = v;
+      div.append(dt, dd); sum.appendChild(div);
+    });
+    $("#form").style.display = "none";
+    $("#done").classList.add("show");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  $("#againBtn").addEventListener("click", () => {
+    $("#form").reset();
+    period = null;
+    periodsEl.querySelectorAll(".period").forEach(x => x.setAttribute("aria-pressed", "false"));
+    $("#count").textContent = "0";
+    $("#done").classList.remove("show");
+    $("#form").style.display = "";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>
