@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff6ec">
+<title>마음챙김 · 오늘의 기분</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff6ec;
+    --bg2:#ffe9d6;
+    --card:#ffffff;
+    --ink:#4a3a2f;
+    --ink-soft:#8a7566;
+    --line:#f1dccb;
+    --accent:#ff8a5b;
+    --accent-dark:#e96d3f;
+    --accent-soft:#ffe1d2;
+    --ok:#5cb88a;
+    --err:#e2574c;
+    --radius:22px;
+    --shadow:0 10px 30px rgba(171,110,64,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Gowun Dodum", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 110% -10%, #ffd9c2 0%, transparent 60%),
+      radial-gradient(700px 500px at -20% 110%, #ffe7b8 0%, transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    min-height:100dvh;
+    -webkit-tap-highlight-color:transparent;
+    font-size:17px;
+    line-height:1.55;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 48px}
+
+  header{text-align:center;margin-bottom:22px}
+  .sun{
+    width:74px;height:74px;margin:0 auto 10px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#ffd36e,#ffb347);
+    display:grid;place-items:center;font-size:38px;
+    box-shadow:0 0 0 10px rgba(255,200,110,.25),0 0 0 22px rgba(255,200,110,.12);
+    animation:breathe 4s ease-in-out infinite;
+  }
+  @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  h1{font-family:"Jua",sans-serif;font-weight:400;font-size:clamp(28px,6vw,38px);margin:14px 0 4px;letter-spacing:-.5px}
+  .sub{color:var(--ink-soft);margin:0}
+  .today{display:inline-block;margin-top:10px;padding:4px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:15px;color:var(--ink-soft)}
+
+  .card{
+    background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:22px 20px;margin-bottom:16px;border:1px solid #fbeadf;
+  }
+  .step{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-family:"Jua",sans-serif;font-weight:400;font-size:21px}
+  .step .num{
+    width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);
+    display:grid;place-items:center;font-size:16px;flex:none
+  }
+
+  /* 학생 정보 */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .field label{display:block;font-size:15px;color:var(--ink-soft);margin:0 0 6px 4px}
+  .field.full{grid-column:1/-1}
+  select,input[type=text],textarea{
+    width:100%;font:inherit;color:var(--ink);background:#fffaf6;
+    border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;
+    transition:border-color .15s, box-shadow .15s, background .15s;
+    -webkit-appearance:none;appearance:none;
+  }
+  select{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23b08f78' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer
+  }
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(255,138,91,.18)}
+  textarea{min-height:130px;resize:vertical;line-height:1.6}
+  .counter{text-align:right;font-size:13px;color:var(--ink-soft);margin-top:6px}
+
+  /* 기분 선택 */
+  .moods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .mood{position:relative}
+  .mood input{position:absolute;opacity:0;pointer-events:none}
+  .mood label{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    min-height:118px;padding:14px 8px;border-radius:18px;cursor:pointer;user-select:none;
+    background:var(--tint);border:3px solid transparent;
+    transition:transform .15s ease, border-color .15s, box-shadow .15s;
+  }
+  .mood .emo{font-size:44px;line-height:1;transition:transform .2s}
+  .mood .txt{font-family:"Jua",sans-serif;font-size:18px}
+  .mood label:hover{transform:translateY(-2px)}
+  .mood input:checked + label{
+    border-color:var(--edge);box-shadow:0 8px 18px var(--glow);transform:translateY(-3px)
+  }
+  .mood input:checked + label .emo{transform:scale(1.18) rotate(-6deg)}
+  .mood input:focus-visible + label{outline:3px solid var(--accent);outline-offset:3px}
+
+  .m1{--tint:#fff1c9;--edge:#f5b82e;--glow:rgba(245,184,46,.35)}
+  .m2{--tint:#ffe0e6;--edge:#f2789a;--glow:rgba(242,120,154,.3)}
+  .m3{--tint:#dff3e6;--edge:#5cb88a;--glow:rgba(92,184,138,.3)}
+  .m4{--tint:#e6e9f7;--edge:#8790c9;--glow:rgba(135,144,201,.3)}
+  .m5{--tint:#ede3f6;--edge:#a77fcf;--glow:rgba(167,127,207,.3)}
+  .m6{--tint:#dfeefa;--edge:#5d9fd6;--glow:rgba(93,159,214,.3)}
+
+  .hint{font-size:14px;color:var(--ink-soft);margin:10px 4px 0}
+
+  /* 버튼 */
+  .send{
+    width:100%;min-height:62px;border:0;border-radius:18px;cursor:pointer;
+    font-family:"Jua",sans-serif;font-size:22px;color:#fff;
+    background:linear-gradient(135deg,#ff9f6b,#ff7a59);
+    box-shadow:0 10px 22px rgba(255,122,89,.35);
+    transition:transform .1s, box-shadow .15s, opacity .15s;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .send:active{transform:scale(.98)}
+  .send[disabled]{opacity:.65;cursor:wait}
+  .spinner{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .8s linear infinite;display:none}
+  .sending .spinner{display:inline-block}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .error{
+    display:none;margin:0 0 14px;padding:12px 16px;border-radius:14px;
+    background:#fdecea;color:#a23a31;border:1px solid #f6c9c4;font-size:15px
+  }
+  .error.show{display:block}
+  .invalid{border-color:var(--err)!important;background:#fff6f5!important}
+  .shake{animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .privacy{text-align:center;color:var(--ink-soft);font-size:13.5px;margin-top:14px}
+
+  /* 완료 화면 */
+  .done{display:none;text-align:center;padding:36px 22px}
+  .done.show{display:block;animation:pop .4s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+  .done .big{font-size:84px;line-height:1;margin-bottom:8px}
+  .done h2{font-family:"Jua",sans-serif;font-weight:400;font-size:28px;margin:8px 0}
+  .done p{color:var(--ink-soft);margin:6px 0 22px}
+  .again{
+    border:2px solid var(--accent);background:#fff;color:var(--accent-dark);
+    font-family:"Jua",sans-serif;font-size:19px;padding:12px 26px;border-radius:999px;cursor:pointer;min-height:52px
+  }
+
+  .setup{
+    display:none;background:#fff8d9;border:1px dashed #e6c24f;color:#7a5d00;
+    border-radius:16px;padding:14px 16px;margin-bottom:16px;font-size:15px
+  }
+  .setup.show{display:block}
+  .setup code{background:#fff;padding:1px 6px;border-radius:6px}
+
+  @media (max-width:520px){
+    .grid{grid-template-columns:1fr 1fr}
+    .grid .field:first-child{grid-column:1/-1}
+    .moods{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div class="sun" aria-hidden="true">🌼</div>
+    <h1>오늘 마음은 어때요?</h1>
+    <p class="sub">지금 느끼는 마음을 선생님께 살짝 들려주세요.</p>
+    <span class="today" id="today"></span>
+  </header>
+
+  <div class="setup" id="setupNotice">
+    🔧 <b>선생님 안내:</b> 아직 구글 스프레드시트와 연결되지 않았어요.
+    <code>index.html</code>의 <code>SCRIPT_URL</code>에 Apps Script 웹 앱 주소를 넣어 주세요.
+  </div>
+
+  <form id="form" novalidate>
+    <section class="card">
+      <h2 class="step"><span class="num">1</span>나는 누구일까요?</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="grade">학년</label>
+          <select id="grade" name="grade" required>
+            <option value="">선택</option>
+            <option value="1">1학년</option>
+            <option value="2">2학년</option>
+            <option value="3">3학년</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="klass">반</label>
+          <select id="klass" name="klass" required><option value="">선택</option></select>
+        </div>
+        <div class="field">
+          <label for="number">번호</label>
+          <select id="number" name="number" required><option value="">선택</option></select>
+        </div>
+        <div class="field full">
+          <label for="name">이름</label>
+          <input type="text" id="name" name="name" maxlength="20" autocomplete="off" placeholder="이름을 적어 주세요" required>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><span class="num">2</span>오늘 내 기분은?</h2>
+      <div class="moods" role="radiogroup" aria-label="오늘의 기분" id="moods"></div>
+      <p class="hint">정답은 없어요. 지금 가장 가까운 마음을 골라 보세요.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="step"><span class="num">3</span>왜 그런 마음이 들었나요?</h2>
+      <textarea id="reason" name="reason" maxlength="500" placeholder="예) 아침에 친구가 먼저 인사해 줘서 기분이 좋았어요." required></textarea>
+      <div class="counter"><span id="count">0</span> / 500</div>
+    </section>
+
+    <div class="error" id="error" role="alert"></div>
+
+    <button type="submit" class="send" id="send">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="sendLabel">선생님께 보내기 💌</span>
+    </button>
+    <p class="privacy">🔒 보낸 내용은 담임 선생님만 볼 수 있어요.</p>
+  </form>
+
+  <section class="card done" id="done" aria-live="polite">
+    <div class="big" id="doneEmo">💛</div>
+    <h2 id="doneTitle">마음이 잘 전해졌어요!</h2>
+    <p id="doneMsg">솔직하게 이야기해 줘서 고마워요.</p>
+    <button type="button" class="again" id="again">처음으로 돌아가기</button>
+  </section>
+</main>
+
+<script>
+  /* ✏️ 선생님 설정: 배포한 Apps Script 웹 앱 URL (…/exec 로 끝나는 주소) */
+  const SCRIPT_URL = "";
+
+  const MOODS = [
+    { id:"happy",   emo:"😊", txt:"행복해요",   cls:"m1", reply:"행복한 하루라니 선생님도 기뻐요! 그 마음 오래 간직해요." },
+    { id:"excited", emo:"🥳", txt:"신나요",     cls:"m2", reply:"신나는 에너지가 여기까지 느껴져요! 즐거운 하루 보내요." },
+    { id:"calm",    emo:"😌", txt:"편안해요",   cls:"m3", reply:"마음이 편안하다니 다행이에요. 오늘도 차분하게, 천천히." },
+    { id:"tired",   emo:"😪", txt:"피곤해요",   cls:"m4", reply:"많이 지쳤구나. 잠깐 쉬어 가도 괜찮아요. 물도 한 잔 마셔요." },
+    { id:"worried", emo:"😟", txt:"걱정돼요",   cls:"m5", reply:"걱정되는 마음 알려 줘서 고마워요. 혼자 끙끙 앓지 않아도 돼요." },
+    { id:"sad",     emo:"😢", txt:"속상해요",   cls:"m6", reply:"속상한 마음, 선생님이 잘 받았어요. 언제든 이야기하러 와요." }
+  ];
+
+  const $ = (s) => document.querySelector(s);
+  const form = $("#form"), err = $("#error"), sendBtn = $("#send");
+
+  // 날짜
+  const d = new Date();
+  const days = ["일","월","화","수","목","금","토"];
+  $("#today").textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${days[d.getDay()]}요일`;
+
+  // 반·번호 옵션
+  const fill = (sel, n, unit) => { for (let i=1;i<=n;i++){ const o=document.createElement("option"); o.value=i; o.textContent=i+unit; sel.appendChild(o);} };
+  fill($("#klass"), 7, "반");
+  fill($("#number"), 32, "번");
+
+  // 기분 카드
+  const moodsEl = $("#moods");
+  MOODS.forEach(m => {
+    const wrap = document.createElement("div");
+    wrap.className = "mood " + m.cls;
+    wrap.innerHTML = `<input type="radio" name="mood" id="mood-${m.id}" value="${m.txt}">
+      <label for="mood-${m.id}"><span class="emo" aria-hidden="true">${m.emo}</span><span class="txt">${m.txt}</span></label>`;
+    moodsEl.appendChild(wrap);
+  });
+
+  // 글자 수
+  const reason = $("#reason");
+  reason.addEventListener("input", () => { $("#count").textContent = reason.value.length; });
+
+  if (!SCRIPT_URL) $("#setupNotice").classList.add("show");
+
+  // 입력하면 빨간 표시 제거
+  form.addEventListener("input", e => e.target.classList && e.target.classList.remove("invalid"));
+  form.addEventListener("change", e => {
+    e.target.classList && e.target.classList.remove("invalid");
+    if (e.target.name === "mood") moodsEl.classList.remove("shake");
+  });
+
+  function showError(msg, el){
+    err.textContent = msg;
+    err.classList.add("show");
+    if (el){
+      el.classList.add("invalid");
+      el.scrollIntoView({behavior:"smooth", block:"center"});
+      if (el.focus && el.tagName !== "DIV") setTimeout(()=>el.focus({preventScroll:true}), 300);
+    }
+  }
+
+  function validate(){
+    err.classList.remove("show");
+    const g=$("#grade"), k=$("#klass"), n=$("#number"), nm=$("#name");
+    if(!g.value) return showError("학년을 골라 주세요.", g), false;
+    if(!k.value) return showError("반을 골라 주세요.", k), false;
+    if(!n.value) return showError("번호를 골라 주세요.", n), false;
+    if(!nm.value.trim()) return showError("이름을 적어 주세요.", nm), false;
+    if(!form.mood.value){
+      moodsEl.classList.remove("shake"); void moodsEl.offsetWidth; moodsEl.classList.add("shake");
+      return showError("오늘의 기분을 하나 골라 주세요.", moodsEl), false;
+    }
+    if(reason.value.trim().length < 2) return showError("그런 마음이 든 이유를 조금만 적어 주세요.", reason), false;
+    return true;
+  }
+
+  function setSending(on){
+    sendBtn.disabled = on;
+    sendBtn.classList.toggle("sending", on);
+    $("#sendLabel").textContent = on ? "보내는 중이에요…" : "선생님께 보내기 💌";
+  }
+
+  async function post(payload){
+    const body = JSON.stringify(payload);
+    try {
+      // text/plain 은 사전 요청(preflight) 없이 Apps Script로 전송됩니다.
+      const res = await fetch(SCRIPT_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body });
+      const data = await res.json();
+      if (!data.ok) throw Object.assign(new Error(data.error || "저장 실패"), { server:true });
+      return;
+    } catch (e) {
+      if (e.server) throw e;
+      // 일부 학교망에서 응답을 읽지 못하는 경우: no-cors 로 한 번 더 전송
+      await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body });
+    }
+  }
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    if (!SCRIPT_URL){ showError("아직 선생님이 저장 공간을 연결하지 않았어요. 선생님께 알려 주세요!"); return; }
+
+    const mood = MOODS.find(m => m.txt === form.mood.value);
+    const payload = {
+      grade: $("#grade").value,
+      klass: $("#klass").value,
+      number: $("#number").value,
+      name: $("#name").value.trim(),
+      mood: mood.txt,
+      emoji: mood.emo,
+      reason: reason.value.trim()
+    };
+
+    setSending(true);
+    try {
+      await post(payload);
+      $("#doneEmo").textContent = mood.emo;
+      $("#doneTitle").textContent = `${payload.name}, 마음이 잘 전해졌어요!`;
+      $("#doneMsg").textContent = mood.reply;
+      form.style.display = "none";
+      $("#setupNotice").classList.remove("show");
+      $("#done").classList.add("show");
+      window.scrollTo({top:0, behavior:"smooth"});
+    } catch (ex) {
+      showError("앗, 보내지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요. (" + ex.message + ")");
+    } finally {
+      setSending(false);
+    }
+  });
+
+  $("#again").addEventListener("click", () => {
+    form.reset();
+    $("#count").textContent = "0";
+    $("#done").classList.remove("show");
+    form.style.display = "";
+    if (!SCRIPT_URL) $("#setupNotice").classList.add("show");
+    window.scrollTo({top:0, behavior:"smooth"});
+  });
+</script>
+</body>
+</html>
